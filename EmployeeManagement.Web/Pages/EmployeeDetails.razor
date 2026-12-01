@@ -2,32 +2,58 @@
 @page "/EmployeeDetails"
 @inherits EmployeeDetailsBase
 
-@if (Employee == null || Employee.Department == null)
-{
+<div class="narrow-page">
+  @if (Employee == null || Employee.Department == null)
+  {
     <div class="spinner"></div>
-}
-else
-{
-    <div class="row justify-content-center m-3">
-        <div class="col-sm-8">
-            <div class="card">
-                <div class="card-header">
-                    <h1>@Employee.FirstName @Employee.LastName</h1>
-                </div>
-                <div class="card-body text-center">
-                    <img class="card-img-top" src="@Employee.PhotoPath" />
+  }
+  else
+  {
+    <a href="/EmployeeList" class="back-link">&larr; Back to employees</a>
 
-                    <h4>Employee ID : @Employee.EmployeeId</h4>
-                    <h4>Email : @Employee.Email</h4>
-                    <h4>BirthDate : @Employee.DateOfBrith.ToShortDateString()</h4>
-                    <h4>Departement : @Employee.Department.DepartmentName</h4>
-                </div>
-                <div class="card-footer text-center">
-                    <a href="/" class="btn btn-primary">Back</a>
-                    <a href="@($"editemployee/{Employee.EmployeeId}")" class="btn btn-primary">Edit</a>
-                    <a href="#" class="btn btn-danger">Delete</a>
-                </div>
-            </div>
+    <div class="panel">
+      <div class="profile-head">
+        @if (!string.IsNullOrEmpty(Employee.PhotoPath))
+        {
+          <img class="profile-photo" src="@Employee.PhotoPath" alt="@Employee.FirstName @Employee.LastName" />
+        }
+        <div class="profile-identity">
+          <h1 class="profile-name">@Employee.FirstName @Employee.LastName</h1>
+          <span class="emp-badge">@Employee.Department.DepartmentName</span>
         </div>
+        <div class="profile-actions">
+          <a href="@($"editemployee/{Employee.EmployeeId}")" class="btn btn-primary">Edit</a>
+          <button class="btn btn-outline-danger" @onclick="DeleteEmployee">Delete</button>
+        </div>
+      </div>
+
+      @if (!string.IsNullOrEmpty(ErrorMessage))
+      {
+        <div class="alert alert-danger m-4 mb-0">@ErrorMessage</div>
+      }
+
+      <dl class="info-grid">
+        <div class="info-tile">
+          <dt>Employee ID</dt>
+          <dd>#@Employee.EmployeeId</dd>
+        </div>
+        <div class="info-tile">
+          <dt>Email</dt>
+          <dd>@Employee.Email</dd>
+        </div>
+        <div class="info-tile">
+          <dt>Date of birth</dt>
+          <dd>@Employee.DateOfBrith.ToShortDateString()</dd>
+        </div>
+        <div class="info-tile">
+          <dt>Gender</dt>
+          <dd>@Employee.Gender</dd>
+        </div>
+        <div class="info-tile">
+          <dt>Department</dt>
+          <dd>@Employee.Department.DepartmentName</dd>
+        </div>
+      </dl>
     </div>
-}
+  }
+</div>

@@ -1,4 +1,4 @@
-﻿@inherits LayoutComponentBase
+@inherits LayoutComponentBase
 
 <div class="page">
   <div class="sidebar">
@@ -6,7 +6,10 @@
   </div>
 
   <main>
-    <article class="content px-4">
+    <div class="top-row">
+      <span class="top-row-title">Employee Management</span>
+    </div>
+    <article class="content">
       @Body
     </article>
   </main>

@@ -1,44 +1,90 @@
 @page "/editemployee/{id}"
+@page "/editemployee"
 @inherits EditEmployeeBase
 
-<EditForm Model="@Employee">
-  <h3>Edit Employee</h3>
-  <hr />
-  <div class="form-group row">
-    <label for="firstName" class="col-sm-2 col-form-label">
-      First Name
-    </label>
-    <div class="col-sm-10">
-      <InputText id="firstName" class="form-control" placeholder="First Name" @bind-Value="Employee.FirstName" />
-    </div>
-  </div>
-  <div class="form-group row">
-    <label for="lastName" class="col-sm-2 col-form-label">
-      Last Name
-    </label>
-    <div class="col-sm-10">
-      <InputText id="lastName" class="form-control" placeholder="Last Name" @bind-Value="Employee.LastName" />
-    </div>
-  </div>
-  <div class="form-group row">
-    <label for="email" class="col-sm-2 col-form-label">
-      Email
-    </label>
-    <div class="col-sm-10">
-      <InputText id="email" class="form-control" placeholder="Email" @bind-Value="Employee.Email" />
-    </div>
-  </div>
-  <div class="form-group row">
-    <label for="department" class="col-sm-2 col-form-label">
-      Department
-    </label>
-    <div class="col-sm-10">
-      <InputSelect id="department" @bind-Value="DepartmentId" class="form-control">
-        @foreach (var dept in Departments)
+<div class="form-page">
+  <a href="/EmployeeList" class="back-link">&larr; Back to employees</a>
+
+  <div class="panel">
+    <div class="panel-header">
+      <div class="form-preview">
+        @if (!string.IsNullOrEmpty(Employee.PhotoPath))
         {
-          <option value="@dept.DepartmentId">@dept.DepartmentName</option>
+          <img src="@Employee.PhotoPath" alt="Photo preview" />
         }
-      </InputSelect>
+        else
+        {
+          <span>@($"{Employee.FirstName?.FirstOrDefault()}{Employee.LastName?.FirstOrDefault()}".ToUpper())</span>
+        }
+      </div>
+      <div>
+        <h1 class="panel-title">@PageHeader</h1>
+        <p class="panel-subtitle">Fill in the employee's information below.</p>
+      </div>
+    </div>
+
+    <div class="panel-body">
+      <EditForm Model="@Employee" OnValidSubmit="HandleValidSubmit">
+        <DataAnnotationsValidator />
+
+        <div class="form-section-title">Personal information</div>
+        <div class="row g-3 mb-4">
+          <div class="col-md-6">
+            <label for="firstName" class="form-label">First name</label>
+            <InputText id="firstName" class="form-control" placeholder="John" @bind-Value="Employee.FirstName" />
+            <ValidationMessage For="() => Employee.FirstName" />
+          </div>
+          <div class="col-md-6">
+            <label for="lastName" class="form-label">Last name</label>
+            <InputText id="lastName" class="form-control" placeholder="Doe" @bind-Value="Employee.LastName" />
+            <ValidationMessage For="() => Employee.LastName" />
+          </div>
+          <div class="col-md-6">
+            <label for="dateOfBrith" class="form-label">Date of birth</label>
+            <InputDate id="dateOfBrith" class="form-control" @bind-Value="Employee.DateOfBrith" />
+          </div>
+          <div class="col-md-6">
+            <label for="gender" class="form-label">Gender</label>
+            <InputSelect id="gender" class="form-select" @bind-Value="Employee.Gender">
+              <option value="Male">Male</option>
+              <option value="Female">Female</option>
+            </InputSelect>
+          </div>
+        </div>
+
+        <div class="form-section-title">Work information</div>
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label for="email" class="form-label">Email</label>
+            <InputText id="email" class="form-control" placeholder="name@company.com" @bind-Value="Employee.Email" />
+            <ValidationMessage For="() => Employee.Email" />
+          </div>
+          <div class="col-md-6">
+            <label for="department" class="form-label">Department</label>
+            <InputSelect id="department" @bind-Value="DepartmentId" class="form-select">
+              @foreach (var dept in Departments)
+              {
+                <option value="@dept.DepartmentId">@dept.DepartmentName</option>
+              }
+            </InputSelect>
+          </div>
+          <div class="col-12">
+            <label for="photoPath" class="form-label">Photo path</label>
+            <InputText id="photoPath" class="form-control" placeholder="images/emp1.png"
+              @bind-Value="Employee.PhotoPath" />
+          </div>
+        </div>
+
+        @if (!string.IsNullOrEmpty(ErrorMessage))
+        {
+          <div class="alert alert-danger mt-4 mb-0">@ErrorMessage</div>
+        }
+
+        <div class="form-actions">
+          <a href="/EmployeeList" class="btn btn-outline-secondary">Cancel</a>
+          <button type="submit" class="btn btn-primary px-4">Save employee</button>
+        </div>
+      </EditForm>
     </div>
   </div>
-</EditForm>
+</div>

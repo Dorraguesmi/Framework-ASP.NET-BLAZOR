@@ -2,23 +2,61 @@
 @page "/EmployeeList"
 @inherits EmployeeListBase
 
-<h3>Employee List</h3>
-
-<div class="card-group">
-  @foreach (var employee in Employees)
-  {
-    <div class="card m-3" style="min-width: 18rem; max-width:30.5%;">
-      <div class="card-header">
-        <h3>@employee.FirstName @employee.LastName </h3>
-      </div>
-      <img class="card-img-top imageThumbnail" src="@employee.PhotoPath" />
-      <div class="card-footer text-center">
-        <a href="@($"EmployeeDetails/{employee.EmployeeId}")" class="btn btn-primary m-1">View</a>
-
-        <a href="@($"editemployee/{employee.EmployeeId}")" class="btn btn-primary m-1">Edit</a>
-
-        <a href="@($"deleteemployee/{employee.EmployeeId}")" class="btn btn-danger m-1">Delete</a>
-      </div>
-    </div>
-  }
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Employees</h1>
+  </div>
+  <a href="editemployee" class="btn btn-primary">+ Add Employee</a>
 </div>
+
+@if (!string.IsNullOrEmpty(ErrorMessage))
+{
+  <div class="alert alert-danger">@ErrorMessage</div>
+}
+
+@if (Employees == null || !Employees.Any())
+{
+  <div class="empty-state">
+    <h5>No employees yet</h5>
+    <p>Start by adding the first member of your team.</p>
+    <a href="editemployee" class="btn btn-primary">+ Add Employee</a>
+  </div>
+}
+else
+{
+  <div class="employee-grid">
+    @foreach (var employee in Employees)
+    {
+      <article class="emp-card">
+        <div class="emp-card-top">
+          @if (!string.IsNullOrEmpty(employee.PhotoPath))
+          {
+            <img class="emp-avatar" src="@employee.PhotoPath" alt="@employee.FirstName @employee.LastName" />
+          }
+          else
+          {
+            <div class="emp-avatar emp-avatar-initials">@Initials(employee)</div>
+          }
+          <h5 class="emp-name">@employee.FirstName @employee.LastName</h5>
+          @if (employee.Department != null)
+          {
+            <span class="emp-badge">@employee.Department.DepartmentName</span>
+          }
+        </div>
+
+        <p class="emp-email" title="@employee.Email">@employee.Email</p>
+
+        <div class="emp-actions">
+          <a href="@($"EmployeeDetails/{employee.EmployeeId}")" class="btn btn-sm btn-primary">View</a>
+          <a href="@($"editemployee/{employee.EmployeeId}")" class="btn btn-sm btn-outline-secondary">Edit</a>
+          <button class="btn btn-sm btn-outline-danger" @onclick="() => DeleteEmployee(employee)">Delete</button>
+        </div>
+      </article>
+    }
+  </div>
+}
+
+@code {
+  private static string Initials(EmployeeManagement.Models.Employee e) =>
+    $"{e.FirstName?.FirstOrDefault()}{e.LastName?.FirstOrDefault()}".ToUpper();
+}
